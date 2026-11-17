@@ -12,3 +12,11 @@ void bubbleSort(int arr, int n) {
             if (arr[j] > arr[j + 1])
                 arr[j] = arr[j] + arr[j + 1] - (arr[j + 1] = arr[j]);
 }
+void bubbleSort(int arr[], int n) {
+    // код сортировки
+}
+
+int main() {
+    int arr[] = {4, 2};
+    bubbleSort(arr, 3);
+}
