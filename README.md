@@ -1,7 +1,7 @@
 # Отчёт по лабораторной работе №9. Работа с Git и GitHub
 
-Выполнил: Вадим
-Дата выполнения: 16–19 ноября 2026
+Выполнил: Павленко Вадим Андреевич
+Группа: ИКС-632
 Репозиторий: https://github.com/Helsyk/Myfish
 
 ## Содержание
@@ -16,113 +16,166 @@
 8. Итоговая история репозитория
 9. Решённые проблемы
 10. Выводы
-
 ---
+## 1. Проверка установки Git (п. 1)
 
-## Подготовка (п. 1–8)
-
-### П. 1. Проверка установки Git
-
-Проверили установку Git командой `git --version` — команда вернула номер версии, Git установлен и готов к работе.
-
-![П. 1 — проверка Git](screenshots/шаг_01.png)
-
-### П. 2. Настройка имени и почты
-
-Задали имя и почту автора коммитов:
+Проверяем, что Git установлен и доступен из командной строки:
 
 ```bash
-git config --global user.name "Vadim"
-git config --global user.email "<почта>"
+git --version
 ```
 
-Без этой настройки Git откажется создавать коммиты — не будет знать, кого указывать автором.
+## 2. Создание репозитория на GitHub (п. 3)
 
-![П. 2 — git config](screenshots/шаг_02.png)
+Репозиторий создаётся на GitHub: **New repository** → имя `Myfish`, публичный
+доступ, без инициализирующего README (его добавим своими коммитами). После
+создания GitHub показывает адрес для клонирования по SSH.
+## 3. Инициализация и первые коммиты
 
-### П. 3. Создание репозитория на GitHub
+Инициализируем репозиторий локально, настраиваем имя и почту, делаем первый
+коммит (`0b98264`), добавляем файл отчёта `lab_report.md` (коммит `0c47132`)
+и учебный файл `greeting.txt` со строкой в нижнем регистре — на нём будет
+строиться работа с ветками.
 
-На сайте GitHub создали новый репозиторий `MyFish` (позже переименован в `Myfish`), без инициализации README — пустой удалённый репозиторий.
+## 4. Ветвление: feature/uppercase
 
-![П. 3 — создание репозитория](screenshots/шаг_03.png)
+Создаём ветку `feature/uppercase`, в ней переводим содержимое `greeting.txt`
+в верхний регистр и коммитим:
 
-### П. 4. Клонирование репозитория
+```bash
+git switch -c feature/uppercase
+git add greeting.txt
+git commit -m "Convert to uppercase"   # коммит bb1bd59
+```
 
-Командой `git clone` скопировали репозиторий с GitHub в локальную папку и перешли в неё командой `cd`.
+Перед слиянием убеждаемся, что конвертация сработала:
 
-![П. 4 — git clone](screenshots/шаг_04.png)
+```bash
+cat greeting.txt   # HELLO
+```
 
-### П. 5–8. Подготовка рабочей папки
+![Проверка greeting.txt после uppercase](screenshots/103754.png)
 
-Проверили состояние склонированного репозитория: `git status` показал ветку `main` и чистое рабочее дерево, репозиторий готов к работе.
+Переключаемся на `main` и вливаем ветку — создаётся merge-коммит `2135246`,
+в который сходятся линия `main` (`5847a59`) и линия ветки (`bb1bd59`):
 
-![П. 5–8 — готовый репозиторий](screenshots/шаг_05.png)
+```bash
+git switch main
+git merge feature/uppercase   # Merge made by the 'ort' strategy -> 2135246
+```
 
----
+![История после слияния feature/uppercase](screenshots/103057.png)
 
-## Оценка 3 (п. 1–17)
+Попутная ошибка: пытаемся добавить отчёт по неверному имени файла — Git
+справедливо отказывается, потому что отчёт называется `lab_report.md`,
+а не `otchet.md`:
 
-### П. 1. Создание README.md
+```bash
+git add otchet.md
+# fatal: pathspec 'otchet.md' did not match any files
+```
 
-В редакторе `nano` создали файл `README.md` с заголовком отчёта по лабораторной работе.
+![Ошибка: неверное имя файла](screenshots/105924.png)
 
-![П. 1 — nano README.md](screenshots/шаг_06.png)
+## 5. Ветки branch1 и main: планируем конфликт
 
-### П. 2. Первый коммит
+19.11 создаём ветку `branch1` и записываем в `file.txt` «relevant fact»:
 
-`git add README.md` и `git commit -m "Add README"` — Git создал первый коммит `0b98264`: 1 файл изменён, создан `README.md`.
+```bash
+git switch -c branch1
+echo "This is a relevant fact" > file.txt
+git add file.txt
+git commit -m "Add relevant fact to file.txt"   # 9ded585
+```
 
-![П. 2 — первый коммит](screenshots/шаг_07.png)
+![Создание branch1 и file.txt](screenshots/115951.png)
 
-### П. 3. git status после коммита
+![Коммит в branch1](screenshots/120055.png)
 
-`git status` показал ветку `main` и чистое рабочее дерево — все изменения зафиксированы.
+Затем, вернувшись в `main`, в тот же файл записываем «indispensable truth» —
+коммит `d0f46b4`:
 
-![П. 3 — git status](screenshots/шаг_08.png)
+![Коммит того же файла в main](screenshots/120736.png)
 
-### П. 4–5. Дополнение README.md и коммиты
+История разошлась: обе ветки независимо изменили один и тот же файл, отталкиваясь
+от `2135246`:
 
-Открыли `README.md` в `nano`, дополнили разделами, затем `git add` и коммит `a6a70b9`; после ещё одной правки — коммит `d91b097`.
+![Разошедшиеся ветки](screenshots/120850.png)
 
-![П. 4–5 — второй коммит README](screenshots/шаг_09.png)
+## 6. Конфликт add/add и его разрешение
 
-![П. 4–5 — третий коммит README](screenshots/шаг_10.png)
+Вливаем `branch1` в `main`:
 
-### П. 6–8. Журнал ветки main
+```bash
+git merge branch1
+# Auto-merging file.txt
+# CONFLICT (add/add): Merge conflict in file.txt
+```
 
-`git log` показал три коммита на `main`: `d91b097`, `a6a70b9`, `0b98264` — HEAD и метки стоят на вершине.
+![Конфликт add/add](screenshots/120941.png)
 
-![П. 6–8 — git log на main](screenshots/шаг_11.png)
+`git status` показывает состояние слияния: unmerged paths, `both added: file.txt`
+(в кадре также виден незатреканный `otchet.md`):
 
-### П. 9–12. Попытка отправить ветку без аутентификации
+![Статус в состоянии конфликта](screenshots/121130.png)
 
-Выполнили `git push origin main`. Push завершился ошибкой аутентификации: пароль от сайта GitHub не принимается — с 2021 года для операций через HTTPS-адрес нужен Personal Access Token вместо пароля.
+Открываем `file.txt` в nano, убираем маркеры конфликта и оставляем версию из
+`main` — «This is an indispensable truth!»:
 
-![П. 9–12 — попытка git push](screenshots/шаг_12.png)
+![Разрешение конфликта в nano](screenshots/121512.png)
 
-![П. 9–12 — ошибка аутентификации](screenshots/шаг_13.png)
+Индексируем результат и завершаем слияние коммитом `3074b16`:
 
-### П. 13–15. Создание Personal Access Token
+```bash
+git add file.txt
+git commit -m "Merge branch1, resolve conflict in file.txt"   # 3074b16
+```
 
-На GitHub: Settings → Developer settings → Personal access tokens — создали токен с правами `repo` и скопировали его значение (оно показывается один раз). Команда `git remote -v` показала адрес origin — адрес GitHub, по которому Git отправляет изменения.
+![Коммит слияния](screenshots/121735.png)
 
-![П. 13–15 — создание токена](screenshots/шаг_14.png)
+Отправляем результат на сервер:
 
-![П. 13–15 — git remote -v](screenshots/шаг_15.png)
+```bash
+git push origin main   # 2135246..3074b16 main -> main
+```
 
-### П. 16. Повторный push с токеном
+![Пуш слитой main](screenshots/121949.png)
 
-Снова выполнили `git push origin main` — при запросе учётных данных ввели логин GitHub и токен вместо пароля. Аутентификация прошла.
+## 7. Оценка 3. README.md (п. 1–5)
 
-![П. 16 — повторный push](screenshots/шаг_16.png)
+Файл `README.md` создаётся в корне репозитория: краткое описание проекта,
+структура, инструкция по запуску. Файл добавляется в индекс и коммитится:
 
-### П. 17. Успешная отправка на удалённый репозиторий
+```bash
+nano README.md
+git add README.md
+git commit -m "Add project README"
+git push origin main
+```
 
-Команда `git push origin main` выполнилась успешно: 7 объектов перечислено, 6 отправлено (831 байт), изменения `0b98264..d91b097` загружены в `main` на GitHub. Git выдал уведомление `This repository moved` с новым SSH-адресом (`git@github.com:Helsyk/Myfish.git`) — пуш прошёл по старому HTTPS-адресу, при желании адрес origin можно обновить командой `git remote set-url origin git@github.com:Helsyk/Myfish.git`.
+> >>> [СКРИНШОТ: не снимался — при наличии файла добавьте его сюда]
 
-![П. 17 — успешный git push](screenshots/Снимок%20экрана%202026-11-16%20142501.png)
+## 8. Пп. 13–16. Токен доступа и настройка remote
 
----
+Для аутентификации на GitHub создаётся personal access token
+(Settings → Developer settings → Personal access tokens), который затем
+используется вместо пароля при работе с удалённым репозиторием.
+
+Проверяем привязку удалённого репозитория:
+
+```bash
+git remote -v
+# origin  git@github.com:Helsyk/Myfish.git (fetch)
+# origin  git@github.com:Helsyk/Myfish.git (push)
+```
+
+Так как репозиторий на GitHub переименовывался (изменился регистр имени),
+адрес origin обновлён командой:
+
+```bash
+git remote set-url origin git@github.com:Helsyk/Myfish.git
+```
+
 
 ## Ветки (п. 1–17)
 
